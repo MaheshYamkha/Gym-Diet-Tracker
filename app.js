@@ -67,7 +67,7 @@ $$('.meal').forEach(meal => {
 });
 
 // Build the 8 water bars (the first 3 start filled)
-const saved=Number(local storage.getItem('water'));
+const saved=Number(localStorage.getItem('water'));
 for (let i = 0; i < GOAL.water; i++) {
   const bar = document.createElement('button');
   bar.setAttribute('aria-label', 'Glass ' + (i + 1));
