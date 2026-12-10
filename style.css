@@ -691,3 +691,104 @@ button:focus-visible {
   --line:rgba(var(--wr),.08);
   transition:background .4s;
 }
+
+
+/* ===== 8. HISTORY SCREEN (streak card, calendar, recent days) ===== */
+.streakrow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.streakrow div {
+  padding: 18px 0;
+  text-align: center;
+}
+.streakrow div + div {
+  border-left: 1px solid var(--line);
+}
+.streakrow b {
+  display: block;
+  font-family: "Instrument Serif", serif;
+  font-weight: 400;
+  font-size: 2.2rem;
+  color: var(--gold);
+}
+.streakrow span {
+  font-size: .56rem;
+  letter-spacing: .16em;
+  color: var(--mut);
+  font-weight: 700;
+}
+
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.cal .dow {
+  text-align: center;
+  font-size: .6rem;
+  letter-spacing: .1em;
+  color: var(--mut);
+  font-weight: 700;
+  padding-bottom: 4px;
+}
+.cal .day {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: .78rem;
+  color: var(--mut);
+}
+.cal .day.hit {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--bg);
+  font-weight: 700;
+  box-shadow: 0 0 10px rgba(var(--ar), .35);
+}
+.cal .day.today {
+  border: 1.5px solid var(--gold);
+  color: var(--tx);
+}
+.cal .day.hit.today {
+  color: var(--bg);
+}
+.cal .day.future {
+  opacity: .35;
+}
+
+.recent {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.recent b {
+  font-size: .92rem;
+  font-weight: 600;
+}
+.recent small {
+  display: block;
+  margin-top: 3px;
+  color: var(--mut);
+  font-size: .74rem;
+}
+.recent .tag2 {
+  font-size: .6rem;
+  letter-spacing: .14em;
+  font-weight: 700;
+  color: var(--mut);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 5px 10px;
+}
+.recent.hit .tag2 {
+  color: var(--gold);
+  border-color: var(--gold);
+}
