@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gym &amp; Diet Tracker</title>
+
+<!-- Fonts: Instrument Serif for big numbers, Manrope for everything else -->
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- The look of the page -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" data-skin="wine">
+<div class="skins" role="group" aria-label="Theme">
+<button class="on" data-k="wine"><i style="background:#E8B4A0"></i>WINE</button>
+<button data-k="emerald"><i style="background:#D4B16A"></i>EMERALD</button>
+<button data-k="midnight"><i style="background:#9CC4FF"></i>MIDNIGHT</button>
+<button data-k="ivory"><i style="background:#B8502F"></i>IVORY</button>
+</div>
+
+<!-- TODAY -->
+<section class="screen on" id="s1">
+  <div class="top"><span>THU 10 DEC</span><span class="pill">6 DAY STREAK</span></div>
+  <h1>Good evening,<br><em>Mahesh.</em></h1>
+  <div class="hero">
+    <p class="lab">PROTEIN TODAY</p>
+    <div class="big"><span id="pv">0</span><small>of 110 g</small></div>
+    <div class="g"><i id="pb"></i></div>
+    <div class="two">
+      <div><p class="lab">CALORIES</p><div class="val"><span id="kv">0</span> <small>/ 2,200</small></div><div class="g"><i id="kb"></i></div></div>
+      <div><p class="lab">WATER</p><div class="val"><span id="wv">3</span> <small>/ 8 glasses</small></div><div class="g"><i id="wb"></i></div></div>
+    </div>
+  </div>
+  <div class="sec card">
+    <p class="lab">SLEEP</p>
+    <div class="row"><span class="num" style="font-size:2.4rem">7h 15m</span><span class="muted">goal 8h</span></div>
+    <div class="sleepbar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="muted" style="margin:12px 0 0">Slept 11:30 pm · Woke 6:45 am</p>
+  </div>
+  <div class="sec">
+    <p class="lab">MEALS</p>
+    <button class="meal done" data-p="28" data-k="420"><span class="ck"></span><div><b>Breakfast</b><span class="d">Eggs, oats</span></div><div class="m"><b>28 g</b>420 kcal</div></button>
+    <button class="meal done" data-p="38" data-k="650"><span class="ck"></span><div><b>Lunch</b><span class="d">Rice, dal, chicken</span></div><div class="m"><b>38 g</b>650 kcal</div></button>
+    <button class="meal" data-p="14" data-k="220"><span class="ck"></span><div><b>Snack</b><span class="d">Curd, peanuts</span></div><div class="m"><b>14 g</b>220 kcal</div></button>
+    <button class="meal" data-p="30" data-k="580"><span class="ck"></span><div><b>Dinner</b><span class="d">Roti, paneer</span></div><div class="m"><b>30 g</b>580 kcal</div></button>
+  </div>
+  <div class="sec"><p class="lab">TAP TO LOG WATER</p><div class="tk" id="tk"></div></div>
+</section>
+
+<!-- WORKOUT -->
+<section class="screen" id="s2">
+  <div class="top"><span>THU 10 DEC</span><span class="pill">DAY 4 OF 5</span></div>
+  <h1>Push <em>day.</em></h1>
+  <div class="tabs"><button class="on">Push</button><button>Pull</button><button>Legs</button></div>
+  <div class="ex"><h2>Bench press<span class="tag">NEW PR</span></h2><p class="muted" style="margin:4px 0 0">Last session · 60 kg × 8</p>
+    <div class="hd"><span>SET</span><span>WEIGHT</span><span>REPS</span><span></span></div>
+    <button class="set done"><span>1</span><span>60 kg</span><span>8</span><i></i></button>
+    <button class="set done"><span>2</span><span>62.5 kg</span><span>8</span><i></i></button>
+    <button class="set"><span>3</span><span>62.5 kg</span><span>7</span><i></i></button>
+  </div>
+  <div class="ex"><h2>Incline dumbbell</h2><p class="muted" style="margin:4px 0 0">Last session · 20 kg × 10</p>
+    <div class="hd"><span>SET</span><span>WEIGHT</span><span>REPS</span><span></span></div>
+    <button class="set"><span>1</span><span>22 kg</span><span>10</span><i></i></button>
+    <button class="set"><span>2</span><span>22 kg</span><span>10</span><i></i></button>
+    <button class="set"><span>3</span><span>22 kg</span><span>8</span><i></i></button>
+  </div>
+  <button class="rest" id="rest"><span>Rest timer<br><span class="muted">Tap to start</span></span><b id="rt">1:30</b></button>
+</section>
+
+<!-- PROGRESS -->
+<section class="screen" id="s3">
+  <div class="top"><span>LAST 6 WEEKS</span><span class="pill">BENCH PRESS</span></div>
+  <h1><em>+12.5</em> kg</h1>
+  <p class="muted" style="margin:0">You moved from 50 to 62.5 kg.</p>
+  <svg class="chart" viewBox="0 0 320 150" role="img" aria-label="Bench press weight rising from 50 to 62.5 kilograms over six weeks">
+    <defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gold);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--gold);stop-opacity:0"/></linearGradient></defs>
+    <path class="area" d="M20 107.5 C48 107.5 48 91.9 76 91.9 C104 91.9 104 76.3 132 76.3 C160 76.3 160 60.6 188 60.6 C216 60.6 216 45 244 45 C272 45 272 29.4 300 29.4 L300 125 L20 125 Z" fill="url(#gf)"/>
+    <path class="line" pathLength="100" d="M20 107.5 C48 107.5 48 91.9 76 91.9 C104 91.9 104 76.3 132 76.3 C160 76.3 160 60.6 188 60.6 C216 60.6 216 45 244 45 C272 45 272 29.4 300 29.4"/>
+    <circle cx="300" cy="29.4" r="5" style="fill:var(--gold)"/><circle cx="300" cy="29.4" r="11" style="fill:none;stroke:var(--gold);stroke-opacity:.35"/>
+    <text x="300" y="14" style="fill:var(--tx)" font-size="11" font-weight="700" text-anchor="middle" font-family="Manrope,sans-serif">62.5</text>
+    <g style="fill:var(--mut)" font-size="9" font-weight="700" text-anchor="middle" font-family="Manrope,sans-serif" letter-spacing="1"><text x="20" y="143">W1</text><text x="76" y="143">W2</text><text x="132" y="143">W3</text><text x="188" y="143">W4</text><text x="244" y="143">W5</text><text x="300" y="143">W6</text></g>
+  </svg>
+  <div class="sec"><p class="lab">THIS WEEK</p>
+    <div class="week"><div class="y"><i></i>M</div><div class="y"><i></i>T</div><div><i></i>W</div><div class="y"><i></i>T</div><div class="t"><i></i>F</div><div><i></i>S</div><div><i></i>S</div></div>
+  </div>
+  <div class="sec stats"><div><b>7h 02m</b><span>AVG SLEEP</span></div><div><b>5 / 7</b><span>PROTEIN DAYS</span></div><div><b>4 / 5</b><span>WORKOUTS</span></div></div>
+</section>
+
+<nav><button class="on" data-s="s1" onclick="go(this)">TODAY</button><button data-s="s2" onclick="go(this)">WORKOUT</button><button data-s="s3" onclick="go(this)">PROGRESS</button></nav>
+</div>
+
+<!-- The behaviour of the page -->
+<script src="app.js"></script>
+</body>
+</html>
