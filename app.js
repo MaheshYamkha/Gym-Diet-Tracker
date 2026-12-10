@@ -74,6 +74,7 @@ for (let i = 0; i < GOAL.water; i++) {
 
   bar.addEventListener('click', () => {
     bar.classList.toggle('on');
+local storage.setItem('water',document.querySelectorAll('#tk.on).length);
     update();
     // LESSON 1 (your first coding task): save the water count here
     // with localStorage so it survives closing the page.
