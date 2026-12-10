@@ -88,7 +88,30 @@
   <div class="sec stats"><div><b>7h 02m</b><span>AVG SLEEP</span></div><div><b>5 / 7</b><span>PROTEIN DAYS</span></div><div><b>4 / 5</b><span>WORKOUTS</span></div></div>
 </section>
 
-<nav><button class="on" data-s="s1" onclick="go(this)">TODAY</button><button data-s="s2" onclick="go(this)">WORKOUT</button><button data-s="s3" onclick="go(this)">PROGRESS</button></nav>
+<!-- HISTORY -->
+<section class="screen" id="s4">
+  <div class="top"><span>HISTORY</span><span class="pill">SAMPLE DATA</span></div>
+  <h1>Your <em>streak.</em></h1>
+
+  <div class="streakrow">
+    <div><b id="curStreak">0</b><span>CURRENT STREAK</span></div>
+    <div><b id="bestStreak">0</b><span>BEST STREAK</span></div>
+    <div><b id="strength">0%</b><span>HABIT STRENGTH</span></div>
+  </div>
+
+  <div class="sec">
+    <p class="lab" id="calTitle">THIS MONTH</p>
+    <div class="cal" id="cal"></div>
+    <p class="muted" style="margin:12px 0 0">Gold days: you hit your goals. Outlined day: today.</p>
+  </div>
+
+  <div class="sec">
+    <p class="lab">RECENT DAYS</p>
+    <div id="recent"></div>
+  </div>
+</section>
+
+<nav><button class="on" data-s="s1" onclick="go(this)">TODAY</button><button data-s="s2" onclick="go(this)">WORKOUT</button><button data-s="s3" onclick="go(this)">PROGRESS</button><button data-s="s4" onclick="go(this)">HISTORY</button></nav>
 </div>
 
 <!-- The behaviour of the page -->
