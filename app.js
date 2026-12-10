@@ -67,10 +67,11 @@ $$('.meal').forEach(meal => {
 });
 
 // Build the 8 water bars (the first 3 start filled)
+const saved=Number(local storage.getItem('water'));
 for (let i = 0; i < GOAL.water; i++) {
   const bar = document.createElement('button');
   bar.setAttribute('aria-label', 'Glass ' + (i + 1));
-  if (i < 3) bar.className = 'on';
+  if (i < saved) bar.className = 'on';
 
   bar.addEventListener('click', () => {
     bar.classList.toggle('on');
