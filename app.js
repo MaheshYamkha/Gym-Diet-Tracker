@@ -67,6 +67,7 @@ $$('.meal').forEach(meal => {
 });
 
 // Build the 8 water bars (the first 3 start filled)
+const today = new Date().toISOString().slice(0, 10);
 const saved=Number(localStorage.getItem('water'));
 for (let i = 0; i < GOAL.water; i++) {
   const bar = document.createElement('button');
