@@ -792,3 +792,88 @@ button:focus-visible {
   color: var(--gold);
   border-color: var(--gold);
 }
+
+
+/* ===== 9. TODAY SCREEN: editing, inputs, sleep ===== */
+.app {
+  color-scheme: dark;
+}
+.app[data-skin="ivory"] {
+  color-scheme: light;
+}
+.hidden {
+  display: none !important;
+}
+.linkbtn {
+  background: none;
+  border: 0;
+  color: var(--gold);
+  font: 700 .66rem Manrope, sans-serif;
+  letter-spacing: .16em;
+  padding: 8px 0;
+  cursor: pointer;
+}
+input[type="text"],
+input[type="number"],
+input[type="time"] {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--tx);
+  font: 600 1rem Manrope, sans-serif;
+  padding: 8px 0 10px;
+}
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="time"]:focus {
+  outline: 0;
+  border-color: var(--gold);
+}
+.fl small {
+  display: block;
+  font-size: .56rem;
+  letter-spacing: .16em;
+  color: var(--mut);
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.sleepin {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 4px 0 16px;
+}
+.medit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.del {
+  grid-column: 1 / -1;
+  justify-self: end;
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--mut);
+  border-radius: 99px;
+  padding: 6px 14px;
+  font: 700 .6rem Manrope, sans-serif;
+  letter-spacing: .14em;
+  cursor: pointer;
+}
+.addbtn {
+  width: 100%;
+  margin-top: 14px;
+  border: 1px dashed rgba(var(--ar), .6);
+  background: none;
+  color: var(--gold);
+  border-radius: 14px;
+  padding: 14px;
+  font: 700 .75rem Manrope, sans-serif;
+  letter-spacing: .14em;
+  cursor: pointer;
+}
