@@ -22,30 +22,44 @@
 
 <!-- TODAY -->
 <section class="screen on" id="s1">
-  <div class="top"><span>THU 10 DEC</span><span class="pill">6 DAY STREAK</span></div>
-  <h1>Heyy!!<br><em>Mahesh.</em></h1>
+  <div class="top"><span id="dateLab"></span><span class="pill" id="streakPill">0 DAY STREAK</span></div>
+  <h1><span id="greet">Hello,</span><br><em id="nameEm">Friend.</em></h1>
+  <button class="linkbtn" id="settingsBtn">EDIT NAME AND GOALS</button>
+
+  <div class="card hidden" id="settings">
+    <p class="lab" style="margin-top:14px">YOUR NAME</p><input type="text" id="sName" maxlength="20" aria-label="Your name">
+    <p class="lab">PROTEIN GOAL (G)</p><input type="number" id="sProtein" min="1" inputmode="numeric" aria-label="Protein goal">
+    <p class="lab">CALORIE GOAL</p><input type="number" id="sCalories" min="500" inputmode="numeric" aria-label="Calorie goal">
+    <p class="lab">WATER GOAL (GLASSES)</p><input type="number" id="sWater" min="1" max="20" inputmode="numeric" aria-label="Water goal">
+    <button class="btn wide" id="sSave">SAVE</button>
+  </div>
+
   <div class="hero">
     <p class="lab">PROTEIN TODAY</p>
-    <div class="big"><span id="pv">0</span><small>of 110 g</small></div>
+    <div class="big"><span id="pv">0</span><small>of <span id="gp">110</span> g</small></div>
     <div class="g"><i id="pb"></i></div>
     <div class="two">
-      <div><p class="lab">CALORIES</p><div class="val"><span id="kv">0</span> <small>/ 2,200</small></div><div class="g"><i id="kb"></i></div></div>
-      <div><p class="lab">WATER</p><div class="val"><span id="wv">3</span> <small>/ 8 glasses</small></div><div class="g"><i id="wb"></i></div></div>
+      <div><p class="lab">CALORIES</p><div class="val"><span id="kv">0</span> <small>/ <span id="gk">2,200</span></small></div><div class="g"><i id="kb"></i></div></div>
+      <div><p class="lab">WATER</p><div class="val"><span id="wv">0</span> <small>/ <span id="gw">8</span> glasses</small></div><div class="g"><i id="wb"></i></div></div>
     </div>
   </div>
+
   <div class="sec card">
     <p class="lab">SLEEP</p>
-    <div class="row"><span class="num" style="font-size:2.4rem">7h 15m</span><span class="muted">goal 8h</span></div>
-    <div class="sleepbar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <p class="muted" style="margin:12px 0 0">Slept 11:30 pm · Woke 6:45 am</p>
+    <div class="sleepin">
+      <label class="fl"><small>Bedtime</small><input type="time" id="bed" aria-label="Bedtime"></label>
+      <label class="fl"><small>Woke up</small><input type="time" id="wake" aria-label="Wake-up time"></label>
+    </div>
+    <div class="row"><span class="num" id="sleepH" style="font-size:2.4rem">--</span><span class="muted">goal 8h</span></div>
+    <div class="g"><i id="sleepB"></i></div>
   </div>
+
   <div class="sec">
-    <p class="lab">MEALS</p>
-    <button class="meal done" data-p="28" data-k="520"><span class="ck"></span><div><b>Breakfast</b><span class="d">Eggs,Bread,Upma</span></div><div class="m"><b>28 g</b>520 kcal</div></button>
-    <button class="meal done" data-p="38" data-k="650"><span class="ck"></span><div><b>Lunch</b><span class="d">Rice, dal, Legumes</span></div><div class="m"><b>38 g</b>650 kcal</div></button>
-    <button class="meal" data-p="15" data-k="320"><span class="ck"></span><div><b>Pre</b><span class="d">Curd,peanuts,Oats</span></div><div class="m"><b>15 g</b>320 kcal</div></button>
-    <button class="meal" data-p="30" data-k="600"><span class="ck"></span><div><b>Dinner</b><span class="d">Rice,Eggs,Curry,Seeds</span></div><div class="m"><b>30 g</b>600 kcal</div></button>
+    <div class="row" style="align-items:center"><p class="lab" style="margin:0">MEALS</p><button class="linkbtn" id="mealEdit">EDIT MEALS</button></div>
+    <div id="meals"></div>
+    <button class="addbtn hidden" id="addMeal">+ ADD MEAL</button>
   </div>
+
   <div class="sec"><p class="lab">TAP TO LOG WATER</p><div class="tk" id="tk"></div></div>
 </section>
 
@@ -90,7 +104,7 @@
 
 <!-- HISTORY -->
 <section class="screen" id="s4">
-  <div class="top"><span>HISTORY</span><span class="pill">SAMPLE DATA</span></div>
+  <div class="top"><span>HISTORY</span><span class="pill">YOUR DATA</span></div>
   <h1>Your <em>streak.</em></h1>
 
   <div class="streakrow">
