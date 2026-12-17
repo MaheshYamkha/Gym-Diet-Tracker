@@ -674,19 +674,6 @@ button:focus-visible {
   --navbg:rgba(10,14,26,.92);
 }
 
-.app[data-skin="ivory"] {
-  --bg:#F3EDE2;
-  --s1:#FBF7EF;
-  --tx:#1C1714;
-  --mut:#74685D;
-  --gold:#B8502F;
-  --gold2:#8E3A20;
-  --ar:184,80,47;
-  --wr:40,25,15;
-  --ring:#BDB1A1;
-  --navbg:rgba(243,237,226,.94);
-}
-
 .app {
   --line:rgba(var(--wr),.08);
   transition:background .4s;
@@ -798,9 +785,6 @@ button:focus-visible {
 .app {
   color-scheme: dark;
 }
-.app[data-skin="ivory"] {
-  color-scheme: light;
-}
 .hidden {
   display: none !important;
 }
@@ -876,4 +860,142 @@ input[type="time"]:focus {
   font: 700 .75rem Manrope, sans-serif;
   letter-spacing: .14em;
   cursor: pointer;
+}
+
+
+/* ===== 10. BUTTONS AND SMALL PARTS USED ON SEVERAL SCREENS ===== */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.btn {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: var(--bg);
+  border: 0;
+  border-radius: 99px;
+  padding: 15px 26px;
+  font: 800 .9rem Manrope, sans-serif;
+  letter-spacing: .04em;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(var(--ar), .25);
+}
+.btn.wide {
+  width: 100%;
+  margin-top: 20px;
+  font-family: Anton, sans-serif;
+  font-weight: 400;
+  letter-spacing: .14em;
+  font-size: 1.05rem;
+}
+.cta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ghost {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--tx);
+  border-radius: 99px;
+  padding: 13px 20px;
+  font: 700 .8rem Manrope, sans-serif;
+  cursor: pointer;
+}
+.sr:focus-visible + .ghost {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--mut);
+  border-radius: 99px;
+  padding: 8px 14px;
+  font: 700 .72rem Manrope, sans-serif;
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+.chip.on {
+  border-color: var(--gold);
+  color: var(--tx);
+}
+
+/* ===== 11. WORKOUT LOGGER ===== */
+.exh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.exn {
+  font: 400 1.6rem "Instrument Serif", Georgia, serif !important;
+  border-bottom-color: transparent !important;
+  padding: 4px 0 !important;
+}
+.exn:focus {
+  border-bottom-color: var(--gold) !important;
+}
+.exmeta {
+  margin: 2px 0 0;
+}
+.srow {
+  display: grid;
+  grid-template-columns: 40px 1fr 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.srow .n {
+  color: var(--mut);
+  font-weight: 700;
+}
+.srow input {
+  max-width: 90px;
+  border-bottom-color: transparent;
+}
+.tick {
+  background: none;
+  border: 0;
+  padding: 6px;
+  cursor: pointer;
+  justify-self: end;
+}
+.tick i {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ring);
+  display: grid;
+  place-items: center;
+  transition: .25s;
+}
+.srow.done input {
+  color: var(--gold);
+}
+.settools {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.addex {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+/* Column titles line up with the set rows */
+.exh + .exmeta + .hd,
+.ex .hd {
+  grid-template-columns: 40px 1fr 1fr 44px;
+  gap: 8px;
 }
