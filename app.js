@@ -37,9 +37,10 @@ const norm = name => String(name).trim().toLowerCase();
    - plan     : the exercises you usually do on Push / Pull / Legs days
    - days     : one record per date, like days['2026-12-11']
    ===================================================== */
-const KEY = { settings: 'gdt:settings', meals: 'gdt:meals', plan: 'gdt:plan', days: 'gdt:days' };
+const KEY = { settings: 'gdt:settings', meals: 'gdt:meals', plan: 'gdt:plan2', days: 'gdt:days' };
 const THEMES = ['wine', 'emerald', 'midnight'];
-const SPLITS = ['Push', 'Pull', 'Legs', 'Custom'];
+const MUSCLES  = ['Chest', 'Triceps', 'Shoulders', 'Back', 'Biceps', 'Legs'];
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 function load(key, fallback) {
   try {
@@ -65,20 +66,56 @@ const DEFAULT_MEALS = [
   { id: 3, name: 'Snack',     food: 'Curd, peanuts',      p: 14, k: 320 },
   { id: 4, name: 'Dinner',    food: 'Roti, paneer',       p: 30, k: 600 }
 ];
+// The exercises you usually do for each muscle (you can change them any time)
 const DEFAULT_PLAN = {
-  Push:   ['Bench press', 'Incline dumbbell press', 'Shoulder press', 'Triceps pushdown'],
-  Pull:   ['Lat pulldown', 'Barbell row', 'Biceps curl', 'Face pull'],
-  Legs:   ['Squat', 'Leg press', 'Romanian deadlift', 'Calf raise'],
-  Custom: []
+  Chest:     ['Bench press', 'Incline dumbbell press', 'Cable fly'],
+  Triceps:   ['Triceps pushdown', 'Overhead extension'],
+  Shoulders: ['Shoulder press', 'Lateral raise', 'Rear delt fly'],
+  Back:      ['Lat pulldown', 'Barbell row', 'Seated cable row'],
+  Biceps:    ['Barbell curl', 'Hammer curl'],
+  Legs:      ['Squat', 'Leg press', 'Romanian deadlift', 'Calf raise']
 };
 
-let settings = Object.assign({}, DEFAULT_SETTINGS, load(KEY.settings, {}));
-if (!THEMES.includes(settings.theme)) settings.theme = 'wine';
+// Your week: which muscles on which day. Sunday is always a rest day.
+const DEFAULT_WEEK = {
+  Mon: ['Chest', 'Triceps'],
+  Tue: ['Back', 'Biceps'],
+  Wed: ['Legs'],
+  Thu: ['Shoulders', 'Triceps'],
+  Fri: ['Chest', 'Back'],
+  Sat: ['Legs', 'Biceps'],
+  Sun: []
+};
+
+// More variations to pick from when you add an exercise
+const LIBRARY = {
+  Chest:     ['Bench press', 'Incline dumbbell press', 'Incline barbell press', 'Decline press', 'Dumbbell press', 'Cable fly', 'Pec deck', 'Push-ups'],
+  Triceps:   ['Triceps pushdown', 'Overhead extension', 'Skull crusher', 'Close-grip bench', 'Dips', 'Rope pushdown'],
+  Shoulders: ['Shoulder press', 'Lateral raise', 'Front raise', 'Rear delt fly', 'Arnold press', 'Upright row'],
+  Back:      ['Lat pulldown', 'Barbell row', 'Seated cable row', 'Pull-ups', 'Dumbbell row', 'Deadlift', 'T-bar row'],
+  Biceps:    ['Barbell curl', 'Dumbbell curl', 'Hammer curl', 'Preacher curl', 'Incline curl', 'Cable curl'],
+  Legs:      ['Squat', 'Leg press', 'Romanian deadlift', 'Leg extension', 'Leg curl', 'Calf raise', 'Lunges', 'Hack squat']
+};
+
+// Make sure saved settings have a complete week and a valid theme
+function normalizeSettings(s) {
+  s.week = Object.assign(JSON.parse(JSON.stringify(DEFAULT_WEEK)), s.week || {});
+  WEEKDAYS.forEach(d => {
+    s.week[d] = Array.isArray(s.week[d]) ? s.week[d].filter(m => MUSCLES.includes(m)) : [];
+  });
+  s.week.Sun = [];
+  if (!THEMES.includes(s.theme)) s.theme = 'wine';
+  return s;
+}
+
+let settings = normalizeSettings(Object.assign({}, DEFAULT_SETTINGS, load(KEY.settings, {})));
 let meals = load(KEY.meals, null) || JSON.parse(JSON.stringify(DEFAULT_MEALS));
 let plan  = Object.assign(JSON.parse(JSON.stringify(DEFAULT_PLAN)), load(KEY.plan, {}));
 let days  = load(KEY.days, {});
 let editingMeals = false;
-let progressExercise = '';          // which exercise the Progress chart shows
+let progressMuscle = '';            // which muscle the Progress screen shows
+let progressPinned = false;         // true once you tap a muscle yourself
+let progressExercise = '';          // which exercise of that muscle
 
 
 /* =====================================================
@@ -86,12 +123,30 @@ let progressExercise = '';          // which exercise the Progress chart shows
    We use the phone's LOCAL date, so your day changes at midnight in
    your own time zone (toISOString would use UTC and reset at 5:30 am in India).
    ===================================================== */
-function dateKey(daysAgo = 0) {
-  const d = new Date();
-  d.setDate(d.getDate() - daysAgo);
+function keyFromDate(d) {
   return d.getFullYear() + '-' +
          String(d.getMonth() + 1).padStart(2, '0') + '-' +
          String(d.getDate()).padStart(2, '0');
+}
+function dateKey(daysAgo = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() - daysAgo);
+  return keyFromDate(d);
+}
+// Monday = 0 ... Sunday = 6
+function todayIdx() {
+  return (new Date().getDay() + 6) % 7;
+}
+// The 7 date keys of a week, Monday first (0 = this week, 1 = last week)
+function weekDates(offsetWeeks = 0) {
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - todayIdx() - 7 * offsetWeeks);
+  return [0, 1, 2, 3, 4, 5, 6].map(i => {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    return keyFromDate(d);
+  });
 }
 let shownDate = dateKey();
 
@@ -105,12 +160,14 @@ function shortDate(key) {
 // which is why water, meals and workout start fresh every 24 hours.
 function newDay() {
   return { done: [], water: 0, bed: '', wake: '', p: 0, k: 0, hit: false,
-           workout: { type: '', exercises: [] } };
+           workout: { muscles: [], rest: false, init: false, exercises: [] } };
 }
 function todayRec() {
   const k = dateKey();
   if (!days[k]) days[k] = newDay();
-  if (!days[k].workout) days[k].workout = { type: '', exercises: [] };   // older saved days
+  const w = days[k].workout || (days[k].workout = { exercises: [] });   // older saved days
+  if (!Array.isArray(w.muscles)) w.muscles = [];
+  w.rest = Boolean(w.rest);
   return days[k];
 }
 
@@ -348,11 +405,29 @@ $('#sSave').addEventListener('click', () => {
 
 /* =====================================================
    5. WORKOUT SCREEN
-   Each day can have one workout: a split (Push, Pull, Legs or Custom)
-   and a list of exercises. Each exercise has sets with kg and reps.
-   Tick a set when you finish it. The app then shows what you did
-   last time, and a NEW PR tag when you lift heavier than ever before.
+   You train Monday to Saturday. Sunday is always a rest day, plus
+   one more rest day a week is fine. For every weekday you choose the
+   muscles you train (chest, triceps, shoulders, back, biceps, legs).
+   Each exercise belongs to a muscle. Log kg and reps for every set and
+   tick it. The app shows what you did last time, and a NEW PR tag when
+   you lift heavier than ever before.
    ===================================================== */
+
+// Which muscle an exercise trains (older saved data had no muscle)
+function muscleOf(ex) {
+  if (ex.muscle) return ex.muscle;
+  for (const m of MUSCLES) {
+    if ((LIBRARY[m] || []).some(n => norm(n) === norm(ex.name))) return m;
+  }
+  return 'Other';
+}
+
+// "Chest + Triceps" for a day you trained
+function workoutLabel(rec) {
+  const ms = [...new Set(rec.workout.exercises
+    .filter(e => e.sets.some(s => s.done)).map(muscleOf))];
+  return ms.length ? ms.join(' + ') : 'Workout';
+}
 
 // All finished sets of an exercise from days BEFORE today, newest day first
 function pastSessions(name) {
@@ -373,51 +448,112 @@ function pastSessions(name) {
 const bestKg = sets => Math.max(0, ...sets.map(s => Number(s.kg)));
 
 // Build a new exercise. Sets start filled with last time's numbers, to save typing.
-function makeExercise(name) {
+function makeExercise(name, muscle) {
   const last = pastSessions(name)[0];
   const sets = last
     ? last.sets.map(s => ({ kg: s.kg, reps: s.reps, done: false }))
     : [1, 2, 3].map(() => ({ kg: '', reps: '', done: false }));
-  return { id: Date.now() + Math.floor(Math.random() * 1000), name: name, sets: sets };
+  return { id: Date.now() + Math.floor(Math.random() * 100000), name: name, muscle: muscle, sets: sets };
+}
+
+const started = w => w.exercises.some(e => e.sets.some(s => s.done));
+
+// Fill today's workout from the plan for a weekday
+function loadPlanFor(idx) {
+  const w = todayRec().workout;
+  const muscles = settings.week[WEEKDAYS[idx]] || [];
+  w.muscles = muscles.slice();
+  w.exercises = [];
+  muscles.forEach(m => (plan[m] || []).forEach(n => w.exercises.push(makeExercise(n, m))));
+}
+
+// Runs once per day: load the plan for today's weekday
+function initToday() {
+  const w = todayRec().workout;
+  if (w.init) return;
+  w.init = true;
+  if (w.exercises.length) {                      // data saved by an older version
+    w.muscles = [...new Set(w.exercises.map(muscleOf))];
+  } else {
+    loadPlanFor(todayIdx());
+    w.rest = w.muscles.length === 0;             // an empty plan means a rest day
+  }
+  save(KEY.days, days);
 }
 
 function saveWorkout() {
   const w = todayRec().workout;
-  if (w.type) plan[w.type] = w.exercises.map(e => e.name);   // remember your usual exercises
+  // Remember your usual exercises for each muscle
+  w.muscles.forEach(m => {
+    plan[m] = w.exercises.filter(e => e.muscle === m).map(e => e.name);
+  });
+  // Remember your usual muscles for this weekday (Sunday stays a rest day)
+  const idx = todayIdx();
+  if (idx < 6 && w.muscles.length) settings.week[WEEKDAYS[idx]] = w.muscles.slice();
   save(KEY.plan, plan);
+  save(KEY.settings, settings);
   save(KEY.days, days);
 }
 
-// Pick Push / Pull / Legs / Custom for today
-function chooseSplit(type) {
+function note(text) { $('#wNote').textContent = text; }
+
+// Tap a muscle to add or remove it from today's workout
+function toggleMuscle(m) {
   const w = todayRec().workout;
-  const started = w.exercises.some(e => e.sets.some(s => s.done));
-  w.type = type;
-  if (!started) {                                   // nothing ticked yet: load that day's usual exercises
-    w.exercises = (plan[type] || []).map(makeExercise);
+  if (w.muscles.includes(m)) {
+    if (w.exercises.some(e => e.muscle === m && e.sets.some(s => s.done))) {
+      renderWorkout();
+      note('You already logged ' + m.toLowerCase() + ' sets today. Remove those sets first.');
+      return;
+    }
+    w.muscles = w.muscles.filter(x => x !== m);
+    w.exercises = w.exercises.filter(e => e.muscle !== m);
+  } else {
+    w.rest = false;
+    w.muscles.push(m);
+    (plan[m] || []).forEach(n => w.exercises.push(makeExercise(n, m)));
   }
   saveWorkout();
   renderWorkout();
   paintNumbers();
 }
 
-$$('#split button').forEach(b => {
-  b.addEventListener('click', () => chooseSplit(b.dataset.t));
-});
+// Turn today into a rest day, or back into a training day
+function toggleRest() {
+  const w = todayRec().workout;
+  if (started(w)) {
+    renderWorkout();
+    note('You already logged sets today, so this is not a rest day.');
+    return;
+  }
+  if (w.rest) {
+    w.rest = false;
+    loadPlanFor(todayIdx());
+  } else {
+    w.rest = true;
+    w.muscles = [];
+    w.exercises = [];
+  }
+  save(KEY.days, days);
+  renderWorkout();
+  paintNumbers();
+}
 
 function addExercise() {
-  const input = $('#exName');
-  const name = input.value.trim();
+  const name = $('#exName').value.trim();
+  const m = $('#exMuscle').value;
   if (!name) return;
   const w = todayRec().workout;
-  if (!w.type) w.type = 'Custom';
-  w.exercises.push(makeExercise(name));
-  input.value = '';
+  w.rest = false;
+  if (!w.muscles.includes(m)) w.muscles.push(m);
+  w.exercises.push(makeExercise(name, m));
+  $('#exName').value = '';
   saveWorkout();
   renderWorkout();
 }
 $('#exAdd').addEventListener('click', addExercise);
 $('#exName').addEventListener('keydown', e => { if (e.key === 'Enter') addExercise(); });
+$('#exMuscle').addEventListener('change', fillSuggestions);
 
 // The line under an exercise name: last time, and the PR tag if you beat your best
 function metaFor(ex) {
@@ -426,9 +562,9 @@ function metaFor(ex) {
   if (past.length) {
     const s = past[0];
     const top = s.sets.reduce((a, b) => (Number(b.kg) >= Number(a.kg) ? b : a));
-    meta.textContent = 'Last ' + shortDate(s.date) + ': ' + top.kg + ' kg × ' + top.reps +
-                       ' · best ever ' + bestKg(past.flatMap(p => p.sets)) + ' kg';
     const before = bestKg(past.flatMap(p => p.sets));
+    meta.textContent = 'Last ' + shortDate(s.date) + ': ' + top.kg + ' kg × ' + top.reps +
+                       ' · best ever ' + before + ' kg';
     const nowSets = ex.sets.filter(x => x.done && x.kg !== '');
     if (nowSets.length && bestKg(nowSets) > before) meta.appendChild(el('span', 'tag', 'NEW PR'));
   } else {
@@ -437,114 +573,147 @@ function metaFor(ex) {
   return meta;
 }
 
-function renderWorkout() {
-  const rec = todayRec();
-  const w = rec.workout;
+// One exercise: name, last time, and a row for every set
+function exerciseCard(ex) {
+  const w = todayRec().workout;
+  const card = el('div', 'ex');
 
-  $$('#split button').forEach(b => b.classList.toggle('on', b.dataset.t === w.type));
+  const head = el('div', 'exh');
+  const nameBox = document.createElement('input');
+  nameBox.type = 'text';
+  nameBox.className = 'exn';
+  nameBox.value = ex.name;
+  nameBox.setAttribute('aria-label', 'Exercise name');
+  nameBox.addEventListener('change', () => {
+    ex.name = nameBox.value.trim() || ex.name;
+    saveWorkout();
+    renderWorkout();
+  });
+  const remove = el('button', 'del', 'REMOVE');
+  remove.addEventListener('click', () => {
+    w.exercises = w.exercises.filter(x => x.id !== ex.id);
+    saveWorkout();
+    renderWorkout();
+    paintNumbers();
+  });
+  head.append(nameBox, remove);
+  card.append(head, metaFor(ex));
 
-  const list = $('#exList');
-  list.innerHTML = '';
-  if (!w.type) {
-    list.appendChild(el('p', 'muted', 'Pick today’s split above to load your usual exercises.'));
-  }
+  const hd = el('div', 'hd');
+  ['SET', 'KG', 'REPS', ''].forEach(t => hd.appendChild(el('span', '', t)));
+  card.appendChild(hd);
 
-  w.exercises.forEach(ex => {
-    const card = el('div', 'ex');
+  ex.sets.forEach((s, i) => {
+    const row = el('div', 'srow' + (s.done ? ' done' : ''));
+    const kg = document.createElement('input');
+    kg.type = 'number'; kg.inputMode = 'decimal'; kg.min = 0; kg.step = '0.5';
+    kg.value = s.kg; kg.placeholder = '0';
+    kg.setAttribute('aria-label', 'Set ' + (i + 1) + ' weight in kg');
+    const reps = document.createElement('input');
+    reps.type = 'number'; reps.inputMode = 'numeric'; reps.min = 0;
+    reps.value = s.reps; reps.placeholder = '0';
+    reps.setAttribute('aria-label', 'Set ' + (i + 1) + ' reps');
 
-    // Header: editable name + remove button
-    const head = el('div', 'exh');
-    const nameBox = document.createElement('input');
-    nameBox.type = 'text';
-    nameBox.className = 'exn';
-    nameBox.value = ex.name;
-    nameBox.setAttribute('aria-label', 'Exercise name');
-    nameBox.addEventListener('change', () => {
-      ex.name = nameBox.value.trim() || ex.name;
-      saveWorkout();
-      renderWorkout();
-    });
-    const remove = el('button', 'del', 'REMOVE');
-    remove.addEventListener('click', () => {
-      w.exercises = w.exercises.filter(x => x.id !== ex.id);
-      saveWorkout();
-      renderWorkout();
-      paintNumbers();
-    });
-    head.append(nameBox, remove);
-    card.append(head, metaFor(ex));
+    kg.addEventListener('input',   () => { s.kg   = kg.value === ''   ? '' : Number(kg.value);   save(KEY.days, days); paintWorkoutSummary(); });
+    reps.addEventListener('input', () => { s.reps = reps.value === '' ? '' : Number(reps.value); save(KEY.days, days); paintWorkoutSummary(); });
 
-    // Column titles
-    const hd = el('div', 'hd');
-    ['SET', 'KG', 'REPS', ''].forEach(t => hd.appendChild(el('span', '', t)));
-    card.appendChild(hd);
-
-    // One row per set
-    ex.sets.forEach((s, i) => {
-      const row = el('div', 'srow' + (s.done ? ' done' : ''));
-      const kg = document.createElement('input');
-      kg.type = 'number'; kg.inputMode = 'decimal'; kg.min = 0; kg.step = '0.5';
-      kg.value = s.kg; kg.placeholder = '0';
-      kg.setAttribute('aria-label', 'Set ' + (i + 1) + ' weight in kg');
-      const reps = document.createElement('input');
-      reps.type = 'number'; reps.inputMode = 'numeric'; reps.min = 0;
-      reps.value = s.reps; reps.placeholder = '0';
-      reps.setAttribute('aria-label', 'Set ' + (i + 1) + ' reps');
-
-      kg.addEventListener('input',   () => { s.kg   = kg.value === ''   ? '' : Number(kg.value);   save(KEY.days, days); paintWorkoutSummary(); });
-      reps.addEventListener('input', () => { s.reps = reps.value === '' ? '' : Number(reps.value); save(KEY.days, days); paintWorkoutSummary(); });
-
-      const tick = el('button', 'tick');
-      tick.setAttribute('aria-label', 'Mark set ' + (i + 1) + ' done');
-      tick.appendChild(document.createElement('i'));
-      tick.addEventListener('click', () => {
-        if (!s.done && (s.kg === '' || s.reps === '')) return;   // need weight and reps first
-        s.done = !s.done;
-        saveWorkout();
-        renderWorkout();
-        paintNumbers();
-      });
-
-      row.append(el('span', 'n', i + 1), kg, reps, tick);
-      card.appendChild(row);
-    });
-
-    // Add or remove a set
-    const tools = el('div', 'settools');
-    const add = el('button', 'linkbtn', '+ ADD SET');
-    add.addEventListener('click', () => {
-      const last = ex.sets[ex.sets.length - 1];
-      ex.sets.push({ kg: last ? last.kg : '', reps: last ? last.reps : '', done: false });
-      saveWorkout();
-      renderWorkout();
-    });
-    const less = el('button', 'linkbtn', '− REMOVE LAST SET');
-    less.addEventListener('click', () => {
-      if (ex.sets.length > 1) ex.sets.pop();
+    const tick = el('button', 'tick');
+    tick.setAttribute('aria-label', 'Mark set ' + (i + 1) + ' done');
+    tick.appendChild(document.createElement('i'));
+    tick.addEventListener('click', () => {
+      if (!s.done && (s.kg === '' || s.reps === '')) return;   // need weight and reps first
+      s.done = !s.done;
       saveWorkout();
       renderWorkout();
       paintNumbers();
     });
-    tools.append(add, less);
-    card.appendChild(tools);
 
-    list.appendChild(card);
+    row.append(el('span', 'n', i + 1), kg, reps, tick);
+    card.appendChild(row);
   });
 
-  // Suggestions for the "add exercise" box: everything you have ever logged
-  const names = new Set();
-  Object.values(plan).forEach(a => a.forEach(n => names.add(n)));
-  Object.values(days).forEach(d => (d.workout ? d.workout.exercises : []).forEach(e => names.add(e.name)));
-  $('#exSuggest').innerHTML = '';
-  names.forEach(n => { const o = document.createElement('option'); o.value = n; $('#exSuggest').appendChild(o); });
+  const tools = el('div', 'settools');
+  const add = el('button', 'linkbtn', '+ ADD SET');
+  add.addEventListener('click', () => {
+    const last = ex.sets[ex.sets.length - 1];
+    ex.sets.push({ kg: last ? last.kg : '', reps: last ? last.reps : '', done: false });
+    saveWorkout();
+    renderWorkout();
+  });
+  const less = el('button', 'linkbtn', '− REMOVE LAST SET');
+  less.addEventListener('click', () => {
+    if (ex.sets.length > 1) ex.sets.pop();
+    saveWorkout();
+    renderWorkout();
+    paintNumbers();
+  });
+  tools.append(add, less);
+  card.appendChild(tools);
+  return card;
+}
 
+// Names you can pick from in the "add exercise" box, for the chosen muscle
+function fillSuggestions() {
+  const m = $('#exMuscle').value;
+  const names = new Set([...(LIBRARY[m] || []), ...(plan[m] || [])]);
+  Object.values(days).forEach(d => (d.workout ? d.workout.exercises : [])
+    .forEach(e => { if (muscleOf(e) === m) names.add(e.name); }));
+  const box = $('#exSuggest');
+  box.innerHTML = '';
+  names.forEach(n => { const o = document.createElement('option'); o.value = n; box.appendChild(o); });
+}
+
+function fillMuscleSelect() {
+  const sel = $('#exMuscle');
+  const cur = sel.value;
+  const w = todayRec().workout;
+  if (!sel.options.length) {
+    MUSCLES.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; sel.appendChild(o); });
+  }
+  sel.value = (cur && MUSCLES.includes(cur)) ? cur : (w.muscles[0] || 'Chest');
+  fillSuggestions();
+}
+
+function renderWorkout() {
+  const w = todayRec().workout;
+
+  // Muscle chips + Rest day chip
+  const chips = $('#muscles');
+  chips.innerHTML = '';
+  MUSCLES.forEach(m => {
+    const c = el('button', 'chip' + (w.muscles.includes(m) ? ' on' : ''), m);
+    c.addEventListener('click', () => toggleMuscle(m));
+    chips.appendChild(c);
+  });
+  const rest = el('button', 'chip restc' + (w.rest ? ' on' : ''), 'Rest day');
+  rest.addEventListener('click', toggleRest);
+  chips.appendChild(rest);
+
+  note(w.rest
+    ? 'Rest day. Recover well. Sunday is always free, plus one more rest day a week.'
+    : w.muscles.length
+      ? WEEKDAYS[todayIdx()] + ' plan: ' + w.muscles.join(' + ') + '. Change the muscles above if you train something else today.'
+      : 'Pick the muscles you are training today.');
+
+  // Exercises grouped by muscle
+  const list = $('#exList');
+  list.innerHTML = '';
+  const groups = w.muscles.slice();
+  w.exercises.forEach(e => { if (!groups.includes(e.muscle)) groups.push(e.muscle); });
+  groups.forEach(m => {
+    list.appendChild(el('p', 'lab mg', m.toUpperCase()));
+    const mine = w.exercises.filter(e => e.muscle === m);
+    if (!mine.length) list.appendChild(el('p', 'muted', 'No exercises yet. Add one below.'));
+    mine.forEach(ex => list.appendChild(exerciseCard(ex)));
+  });
+
+  fillMuscleSelect();
   paintWorkoutSummary();
 }
 
 // "3 exercises · 9 sets · 4,200 kg lifted" and the pill at the top
 function paintWorkoutSummary() {
-  const rec = todayRec();
-  const w = rec.workout;
+  const w = todayRec().workout;
   let sets = 0, volume = 0, exercises = 0;
   w.exercises.forEach(ex => {
     const done = ex.sets.filter(s => s.done);
@@ -552,9 +721,76 @@ function paintWorkoutSummary() {
     done.forEach(s => { sets++; volume += Number(s.kg) * Number(s.reps); });
   });
   $('#wSummary').textContent = sets
-    ? exercises + (exercises === 1 ? ' exercise · ' : ' exercises · ') + sets + (sets === 1 ? ' set · ' : ' sets · ') + Math.round(volume).toLocaleString('en-IN') + ' kg lifted'
+    ? exercises + (exercises === 1 ? ' exercise · ' : ' exercises · ') + sets + (sets === 1 ? ' set · ' : ' sets · ') +
+      Math.round(volume).toLocaleString('en-IN') + ' kg lifted'
     : '';
-  $('#wPill').textContent = sets ? (w.type || 'WORKOUT').toUpperCase() + ' LOGGED' : 'NOT STARTED';
+  $('#wPill').textContent = w.rest ? 'REST DAY'
+    : sets ? 'LOGGED'
+    : w.muscles.length ? w.muscles.join(' + ').toUpperCase() : 'NOT STARTED';
+}
+
+// ---------- Your week: the muscles for every weekday ----------
+function rebuildTodayIfNotStarted(dayIndex) {
+  const w = todayRec().workout;
+  if (dayIndex !== todayIdx() || started(w)) return;
+  loadPlanFor(dayIndex);
+  w.rest = w.muscles.length === 0;
+  save(KEY.days, days);
+}
+
+function togglePlanMuscle(day, m) {
+  const list = settings.week[day];
+  const i = list.indexOf(m);
+  if (i === -1) list.push(m); else list.splice(i, 1);
+  save(KEY.settings, settings);
+  rebuildTodayIfNotStarted(WEEKDAYS.indexOf(day));
+  $('#planMsg').textContent = '';
+  renderWeekPlan();
+  renderWorkout();
+  paintNumbers();
+}
+
+function togglePlanRest(day) {
+  if (settings.week[day].length === 0) {            // it is a rest day: bring back a plan
+    settings.week[day] = DEFAULT_WEEK[day].length ? DEFAULT_WEEK[day].slice() : ['Chest'];
+  } else {
+    const otherRests = WEEKDAYS.slice(0, 6).filter(d => d !== day && settings.week[d].length === 0);
+    if (otherRests.length >= 1) {
+      $('#planMsg').textContent = 'Only one extra rest day a week. Sunday is always free.';
+      return;
+    }
+    settings.week[day] = [];
+  }
+  $('#planMsg').textContent = '';
+  save(KEY.settings, settings);
+  rebuildTodayIfNotStarted(WEEKDAYS.indexOf(day));
+  renderWeekPlan();
+  renderWorkout();
+  paintNumbers();
+}
+
+function renderWeekPlan() {
+  const box = $('#weekPlan');
+  box.innerHTML = '';
+  WEEKDAYS.forEach((d, i) => {
+    const row = el('div', 'wp' + (i === todayIdx() ? ' now' : ''));
+    row.appendChild(el('span', 'wd', d.toUpperCase()));
+    const chips = el('div', 'chips');
+    if (i === 6) {
+      chips.appendChild(el('span', 'muted', 'Rest day, always'));
+    } else {
+      MUSCLES.forEach(m => {
+        const c = el('button', 'chip sm' + (settings.week[d].includes(m) ? ' on' : ''), m);
+        c.addEventListener('click', () => togglePlanMuscle(d, m));
+        chips.appendChild(c);
+      });
+      const r = el('button', 'chip sm restc' + (settings.week[d].length === 0 ? ' on' : ''), 'Rest');
+      r.addEventListener('click', () => togglePlanRest(d));
+      chips.appendChild(r);
+    }
+    row.appendChild(chips);
+    box.appendChild(row);
+  });
 }
 
 // Rest timer: counts down from 90 seconds. Tap again to reset.
@@ -587,7 +823,9 @@ $('#rest').addEventListener('click', () => {
 
 /* =====================================================
    6. PROGRESS SCREEN
-   Everything here is built from the days you saved.
+   Pick a muscle, then an exercise. You see your best weight in
+   every session, and this week compared with last week.
+   Everything is built from the days you saved.
    ===================================================== */
 
 // Best weight per session for one exercise, oldest first
@@ -600,15 +838,43 @@ function seriesFor(name) {
   }).filter(Boolean);
 }
 
-// Exercises you have logged, most recently used first
-function loggedExercises() {
+// Exercises you have logged for one muscle, most recently used first
+function loggedExercises(muscle) {
   const seen = new Map();
   Object.keys(days).sort().forEach(k => {
     (days[k].workout ? days[k].workout.exercises : []).forEach(e => {
-      if (e.sets.some(s => s.done)) seen.set(norm(e.name), e.name);
+      if (muscleOf(e) === muscle && e.sets.some(s => s.done)) seen.set(norm(e.name), e.name);
     });
   });
   return [...seen.values()].reverse().slice(0, 8);
+}
+
+// The muscle you trained most recently (the Progress screen opens on it)
+function latestMuscle() {
+  const keys = Object.keys(days).sort().reverse();
+  for (const k of keys) {
+    const ex = (days[k].workout ? days[k].workout.exercises : []).find(e => e.sets.some(s => s.done));
+    if (ex) return muscleOf(ex);
+  }
+  return 'Chest';
+}
+
+// Sessions, sets and total kg lifted for one muscle in a week (0 = this week, 1 = last week)
+function muscleWeek(muscle, offsetWeeks) {
+  let sessions = 0, sets = 0, volume = 0;
+  weekDates(offsetWeeks).forEach(k => {
+    const rec = days[k];
+    if (!rec || !rec.workout) return;
+    let any = false;
+    rec.workout.exercises.forEach(e => {
+      if (muscleOf(e) !== muscle) return;
+      e.sets.forEach(s => {
+        if (s.done) { any = true; sets++; volume += Number(s.kg) * Number(s.reps); }
+      });
+    });
+    if (any) sessions++;
+  });
+  return { sessions: sessions, sets: sets, volume: Math.round(volume) };
 }
 
 // A smooth line chart as SVG text (numbers only, so it is safe to build as a string)
@@ -636,62 +902,126 @@ function chartSvg(points) {
     '<text x="' + x(last) + '" y="143" text-anchor="end">' + shortDate(points[last].date).toUpperCase() + '</text></g></svg>';
 }
 
+// Last week against this week, for the chosen muscle
+function renderVs() {
+  const a = muscleWeek(progressMuscle, 1);
+  const b = muscleWeek(progressMuscle, 0);
+  $('#vsTitle').textContent = progressMuscle.toUpperCase() + ' · LAST WEEK VS THIS WEEK';
+  const box = $('#vs');
+  box.innerHTML = '';
+  ['', 'LAST WEEK', 'THIS WEEK', 'CHANGE'].forEach(t => box.appendChild(el('div', 'h', t)));
+  [['Sessions', a.sessions, b.sessions], ['Sets', a.sets, b.sets], ['Kg lifted', a.volume, b.volume]]
+    .forEach(([label, last, now]) => {
+      let change = '—', cls = '';
+      if (last > 0) {
+        const pct = Math.round((now - last) / last * 100);
+        change = pct === 0 ? 'same' : (pct > 0 ? '▲ ' : '▼ ') + Math.abs(pct) + '%';
+        cls = pct > 0 ? 'up' : 'dn';
+      } else if (now > 0) {
+        change = 'new'; cls = 'up';
+      }
+      box.append(el('div', 'k', label), el('div', '', last.toLocaleString('en-IN')),
+                 el('div', '', now.toLocaleString('en-IN')), el('div', cls, change));
+    });
+}
+
+// This week, Monday to Sunday.
+// gold = trained, dashed = rest day, × = missed, ring = today.
+// Rest allowance: Sunday is always free, plus ONE more rest day a week.
+function weekStatus() {
+  const idx = todayIdx();
+  const keys = weekDates(0);
+  const firstKey = Object.keys(days).sort()[0];
+  let extraRestUsed = false;
+  return keys.map((k, c) => {
+    if (c > idx) return 'future';
+    if (k < firstKey) return 'none';                       // before you started using the app
+    if (trained(days[k])) return 'trained';
+    if (c === idx) return 'today';                         // today, not trained yet
+    if (c === 6) return 'rest';                            // Sunday
+    if (!extraRestUsed) { extraRestUsed = true; return 'rest'; }
+    return 'missed';
+  });
+}
+
+function renderWeek() {
+  const status = weekStatus();
+  const todayI = todayIdx();
+  const week = $('#week');
+  week.innerHTML = '';
+  ['M', 'T', 'W', 'T', 'F', 'S', 'S'].forEach((letter, c) => {
+    const s = status[c];
+    const cls = { trained: 'y', rest: 'r', missed: 'm', future: 'f', none: 'f', today: '' }[s];
+    const cell = el('div', cls + (c === todayI ? ' t' : ''));
+    cell.append(document.createElement('i'), document.createTextNode(letter));
+    week.appendChild(cell);
+  });
+  const missed = status.filter(s => s === 'missed').length;
+  $('#weekNote').textContent = missed
+    ? missed + (missed === 1 ? ' missed day' : ' missed days') + ' this week. Sunday plus one more rest day is allowed.'
+    : 'On track. Sunday plus one more rest day a week is allowed.';
+  return status.filter(s => s === 'trained').length;
+}
+
 function renderProgress() {
-  const names = loggedExercises();
+  // Until you tap a muscle yourself, follow the muscle you trained most recently
+  if (!progressPinned || !progressMuscle) progressMuscle = latestMuscle();
+
+  // Muscle chips
+  const mbox = $('#pgMuscles');
+  mbox.innerHTML = '';
+  MUSCLES.forEach(m => {
+    const c = el('button', 'chip' + (m === progressMuscle ? ' on' : ''), m);
+    c.addEventListener('click', () => { progressMuscle = m; progressPinned = true; progressExercise = ''; renderProgress(); });
+    mbox.appendChild(c);
+  });
+
+  // Exercise chips for that muscle
+  const names = loggedExercises(progressMuscle);
   const chips = $('#pgChips');
   chips.innerHTML = '';
+  $('#pgPill').textContent = progressMuscle.toUpperCase();
 
   if (!names.length) {
     $('#pgBig').innerHTML = '<em>--</em>';
-    $('#pgSub').textContent = 'Tick your first sets on the Workout tab to see your progress here.';
-    $('#pgPill').textContent = 'NO DATA YET';
+    $('#pgSub').textContent = 'No ' + progressMuscle.toLowerCase() + ' sets yet. Tick your sets on the Workout tab and they appear here.';
     $('#pgChart').innerHTML = '';
   } else {
     if (!names.some(n => norm(n) === norm(progressExercise))) progressExercise = names[0];
     names.forEach(n => {
-      const c = el('button', 'chip' + (norm(n) === norm(progressExercise) ? ' on' : ''), n);
+      const c = el('button', 'chip sm' + (norm(n) === norm(progressExercise) ? ' on' : ''), n);
       c.addEventListener('click', () => { progressExercise = n; renderProgress(); });
       chips.appendChild(c);
     });
 
     const pts = seriesFor(progressExercise).slice(-12);
-    $('#pgPill').textContent = progressExercise.toUpperCase();
     const first = pts[0].kg, latest = pts[pts.length - 1].kg, diff = latest - first;
     if (pts.length < 2) {
       $('#pgBig').innerHTML = '<em>' + latest + '</em> kg';
-      $('#pgSub').textContent = 'Log this exercise on another day and your line will appear.';
+      $('#pgSub').textContent = progressExercise + ': log it on another day and your line will appear.';
       $('#pgChart').innerHTML = '';
     } else {
       $('#pgBig').innerHTML = '<em>' + (diff >= 0 ? '+' : '−') + Math.abs(diff) + '</em> kg';
-      $('#pgSub').textContent = 'From ' + first + ' to ' + latest + ' kg across ' + pts.length + ' sessions.';
+      $('#pgSub').textContent = progressExercise + ': from ' + first + ' to ' + latest + ' kg across ' + pts.length + ' sessions.';
       $('#pgChart').innerHTML = chartSvg(pts);
     }
   }
 
-  // This week, Monday to Sunday: gold = you trained, ring = today
-  const week = $('#week');
-  week.innerHTML = '';
-  const todayIdx = (new Date().getDay() + 6) % 7;            // Monday = 0
-  ['M', 'T', 'W', 'T', 'F', 'S', 'S'].forEach((letter, c) => {
-    const rec = days[dateKey(todayIdx - c)];
-    const cell = el('div', (trained(rec) ? 'y' : '') + (c === todayIdx ? ' t' : ''));
-    cell.append(document.createElement('i'), document.createTextNode(letter));
-    week.appendChild(cell);
-  });
+  renderVs();
+  const workoutsThisWeek = renderWeek();
 
   // Last 7 days at a glance
-  let sleepTotal = 0, sleepDays = 0, proteinDays = 0, workouts = 0;
+  let sleepTotal = 0, sleepDays = 0, proteinDays = 0;
   for (let i = 0; i < 7; i++) {
     const rec = days[dateKey(i)];
     if (!rec) continue;
     const mins = sleepMinutes(rec.bed, rec.wake);
     if (mins !== null) { sleepTotal += mins; sleepDays++; }
     if (rec.p >= settings.protein) proteinDays++;
-    if (trained(rec)) workouts++;
   }
   $('#stSleep').textContent   = sleepDays ? hm(Math.round(sleepTotal / sleepDays)) : '--';
   $('#stProtein').textContent = proteinDays + ' / 7';
-  $('#stWork').textContent    = workouts + ' / 7';
+  $('#stWork').textContent    = workoutsThisWeek + ' / 6';
 }
 
 
@@ -805,7 +1135,7 @@ function renderHistory(list) {
     const name = i === 0 ? 'Today' : i === 1 ? 'Yesterday'
       : date.toLocaleString('en-IN', { weekday: 'long' });
     let sub = date.toLocaleString('en-IN', { day: 'numeric', month: 'short' });
-    if (trained(rec)) sub += ' · ' + (rec.workout.type || 'Workout') + ' day';
+    if (trained(rec)) sub += ' · ' + workoutLabel(rec);
     const left = el('div');
     left.append(el('b', '', name), el('small', '', sub));
     row.append(left, el('span', 'tag2', list[i] ? 'GOALS HIT' : (i === 0 ? 'IN PROGRESS' : 'MISSED')));
@@ -842,8 +1172,7 @@ $('#imp').addEventListener('change', e => {
       if (data.app !== 'gym-diet-tracker' || typeof data.days !== 'object') throw new Error('bad file');
       if (!confirm('Replace the data on this phone with this backup?')) return;
 
-      settings = Object.assign({}, DEFAULT_SETTINGS, data.settings || {});
-      if (!THEMES.includes(settings.theme)) settings.theme = 'wine';
+      settings = normalizeSettings(Object.assign({}, DEFAULT_SETTINGS, data.settings || {}));
       meals = Array.isArray(data.meals) && data.meals.length
         ? data.meals.filter(m => m && typeof m.id === 'number')
         : JSON.parse(JSON.stringify(DEFAULT_MEALS));
@@ -870,12 +1199,14 @@ $('#imp').addEventListener('change', e => {
 function refreshAll() {
   shownDate = dateKey();
   const rec = todayRec();
+  initToday();
   $('#bed').value  = rec.bed;
   $('#wake').value = rec.wake;
   renderGreeting();
   renderMeals();
   renderWater();
   renderWorkout();
+  renderWeekPlan();
   recompute();
   paintNumbers();
 }
