@@ -66,33 +66,42 @@
 <section class="screen" id="s2">
   <div class="top"><span id="wDate"></span><span class="pill" id="wPill">NOT STARTED</span></div>
   <h1>Train <em>today.</em></h1>
-  <div class="tabs" id="split">
-    <button data-t="Push">Push</button><button data-t="Pull">Pull</button><button data-t="Legs">Legs</button><button data-t="Custom">Custom</button>
-  </div>
-  <p class="muted" id="wSummary" style="margin:0"></p>
+  <p class="lab" style="margin-top:20px">TODAY’S MUSCLES</p>
+  <div class="chips" id="muscles"></div>
+  <p class="muted" id="wNote" style="margin:12px 0 0"></p>
+  <p class="muted" id="wSummary" style="margin:6px 0 0"></p>
   <div id="exList"></div>
   <div class="addex">
-    <input type="text" id="exName" list="exSuggest" placeholder="Add exercise, e.g. Incline dumbbell press" aria-label="Exercise name" autocomplete="off">
+    <select id="exMuscle" aria-label="Muscle"></select>
+    <input type="text" id="exName" list="exSuggest" placeholder="Add exercise" aria-label="Exercise name" autocomplete="off">
     <button class="linkbtn" id="exAdd">ADD</button>
   </div>
   <datalist id="exSuggest"></datalist>
   <button class="rest" id="rest"><span>Rest timer<br><span class="muted">Tap to start</span></span><b id="rt">1:30</b></button>
+  <div class="sec">
+    <p class="lab">YOUR WEEK</p>
+    <div id="weekPlan"></div>
+    <p class="muted" id="planMsg" style="margin:12px 0 0">Pick the muscles for each day. Sunday is always a rest day, plus one more day if you need it.</p>
+  </div>
 </section>
 
 <!-- PROGRESS -->
 <section class="screen" id="s3">
-  <div class="top"><span>PROGRESS</span><span class="pill" id="pgPill">NO DATA YET</span></div>
+  <div class="top"><span>PROGRESS</span><span class="pill" id="pgPill">CHEST</span></div>
   <h1 id="pgBig"><em>--</em></h1>
   <p class="muted" id="pgSub" style="margin:0"></p>
-  <div class="chips" id="pgChips" style="margin-top:16px"></div>
+  <p class="lab" style="margin-top:20px">MUSCLE</p>
+  <div class="chips" id="pgMuscles"></div>
+  <div class="chips" id="pgChips" style="margin-top:10px"></div>
   <div id="pgChart"></div>
-  <div class="sec"><p class="lab">THIS WEEK</p><div class="week" id="week"></div></div>
+  <div class="sec"><p class="lab" id="vsTitle">LAST WEEK VS THIS WEEK</p><div class="vs" id="vs"></div></div>
+  <div class="sec"><p class="lab">THIS WEEK</p><div class="week" id="week"></div><p class="muted" id="weekNote" style="margin:14px 0 0;text-align:center"></p></div>
   <div class="sec stats">
     <div><b id="stSleep">--</b><span>AVG SLEEP</span></div>
     <div><b id="stProtein">0 / 7</b><span>PROTEIN DAYS</span></div>
-    <div><b id="stWork">0 / 7</b><span>WORKOUTS</span></div>
+    <div><b id="stWork">0 / 6</b><span>WORKOUTS</span></div>
   </div>
-  <p class="muted" style="margin:12px 0 0;text-align:center">Last 7 days</p>
+  <p class="muted" style="margin:12px 0 0;text-align:center">Sleep and protein: last 7 days. Workouts: this week.</p>
 </section>
 
 <!-- HISTORY -->
@@ -130,7 +139,7 @@
 <nav><button class="on" data-s="s1" onclick="go(this)">TODAY</button><button data-s="s2" onclick="go(this)">WORKOUT</button><button data-s="s3" onclick="go(this)">PROGRESS</button><button data-s="s4" onclick="go(this)">HISTORY</button></nav>
 </div>
 
-<!-- The behaviourr of the page -->
+<!-- The behaviour of the page -->
 <script src="app.js"></script>
 </body>
 </html>
