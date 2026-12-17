@@ -999,3 +999,98 @@ input[type="time"]:focus {
   grid-template-columns: 40px 1fr 1fr 44px;
   gap: 8px;
 }
+
+
+/* ===== 12. MUSCLES, WEEK PLAN AND WEEK-VS-WEEK ===== */
+.lab.mg {
+  margin: 30px 0 0;
+  color: var(--gold);
+}
+select {
+  background: var(--s1);
+  color: var(--tx);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 8px;
+  font: 700 .78rem Manrope, sans-serif;
+  max-width: 120px;
+}
+select:focus {
+  outline: 0;
+  border-color: var(--gold);
+}
+.addex input {
+  flex: 1;
+  min-width: 0;
+}
+.chip.sm {
+  padding: 6px 10px;
+  font-size: .64rem;
+}
+.chip.restc.on {
+  border-color: var(--mut);
+  background: rgba(var(--wr), .08);
+}
+.wp {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.wp .wd {
+  font-weight: 800;
+  font-size: .68rem;
+  letter-spacing: .14em;
+  color: var(--mut);
+  padding-top: 8px;
+}
+.wp.now .wd {
+  color: var(--gold);
+}
+.vs {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr 1fr;
+}
+.vs div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: .9rem;
+}
+.vs .h {
+  font-size: .54rem;
+  letter-spacing: .14em;
+  color: var(--mut);
+  font-weight: 700;
+}
+.vs .k {
+  color: var(--mut);
+}
+.vs .up {
+  color: var(--gold);
+  font-weight: 700;
+}
+.vs .dn {
+  color: var(--mut);
+}
+.week .r i {
+  border-style: dashed;
+}
+.week .m i {
+  border-color: var(--mut);
+  position: relative;
+}
+.week .m i::after {
+  content: "×";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--mut);
+  font-size: 1rem;
+  line-height: 1;
+}
+.week .f {
+  opacity: .35;
+}
