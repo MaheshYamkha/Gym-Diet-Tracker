@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gym &amp; Diet Tracker</title>
+<meta name="description" content="A free gym and diet tracker. Log meals, protein, water, sleep and workouts by muscle. Your data stays on your phone.">
+<meta name="theme-color" content="#1A0E11">
+<meta property="og:title" content="Gym &amp; Diet Tracker">
+<meta property="og:description" content="A free gym and diet tracker. Your data stays on your phone. Works offline.">
+<meta property="og:type" content="website">
+
+<!-- Makes it installable as an app -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gym Tracker">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <!-- Fonts: Instrument Serif for big numbers, Manrope for everything else -->
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -134,7 +148,33 @@
     </div>
     <p class="muted" id="bkMsg" style="margin:12px 0 0">Your data lives on this phone only. Download a backup now and then.</p>
   </div>
+  <div class="sec">
+    <p class="lab">GET THE APP</p>
+    <div class="cta">
+      <button class="btn hidden" id="installBtn">Install app</button>
+      <button class="ghost" id="shareBtn">Share with a friend</button>
+    </div>
+    <p class="muted" id="installNote" style="margin:12px 0 0">Android: open the browser menu and tap Install app. iPhone: tap Share, then Add to Home Screen. It works offline once installed.</p>
+  </div>
 </section>
+
+<!-- WELCOME: shown once to brand-new visitors -->
+<div class="setup hidden" id="setup" role="dialog" aria-labelledby="setupTitle">
+  <p class="lab">WELCOME</p>
+  <h1 id="setupTitle">Your gym and diet, <em>tracked.</em></h1>
+  <p class="lead">Setting up takes 20 seconds. Everything stays on your phone. No account, no sign-up.</p>
+  <p class="lab">YOUR NAME</p>
+  <input type="text" id="uName" maxlength="20" placeholder="For example, Ravi" aria-label="Your name" autocomplete="given-name">
+  <p class="lab">PROTEIN GOAL (G)</p>
+  <input type="number" id="uProtein" value="110" min="1" inputmode="numeric" aria-label="Protein goal">
+  <p class="lab">CALORIE GOAL</p>
+  <input type="number" id="uCalories" value="2200" min="500" inputmode="numeric" aria-label="Calorie goal">
+  <p class="lab">WATER GOAL (GLASSES)</p>
+  <input type="number" id="uWater" value="8" min="1" max="20" inputmode="numeric" aria-label="Water goal">
+  <p class="muted" style="margin:18px 0 0">Not sure? Keep these and change them later. Sample meals are included, so tap Edit meals to put in yours.</p>
+  <button class="btn wide" id="uStart">GET STARTED</button>
+  <button class="linkbtn" id="uRestore" style="display:block;margin:14px auto 0">I HAVE A BACKUP FILE</button>
+</div>
 
 <nav><button class="on" data-s="s1" onclick="go(this)">TODAY</button><button data-s="s2" onclick="go(this)">WORKOUT</button><button data-s="s3" onclick="go(this)">PROGRESS</button><button data-s="s4" onclick="go(this)">HISTORY</button></nav>
 </div>
