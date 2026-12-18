@@ -59,7 +59,7 @@ function save(key, value) {
   }
 }
 
-const DEFAULT_SETTINGS = { name: 'Mahesh', protein: 110, calories: 2200, water: 8, theme: 'wine' };
+const DEFAULT_SETTINGS = { name: 'Friend', protein: 110, calories: 2200, water: 8, theme: 'wine' };
 const DEFAULT_MEALS = [
   { id: 1, name: 'Breakfast', food: 'Eggs, oats',         p: 28, k: 520 },
   { id: 2, name: 'Lunch',     food: 'Rice, dal, chicken', p: 38, k: 650 },
@@ -107,6 +107,12 @@ function normalizeSettings(s) {
   if (!THEMES.includes(s.theme)) s.theme = 'wine';
   return s;
 }
+
+// Brand-new visitors (nothing saved yet) see the welcome screen first
+function stored(key) {
+  try { return localStorage.getItem(key) !== null; } catch (e) { return false; }
+}
+const needsSetup = !stored('gdt:setup') && !stored(KEY.settings) && !stored(KEY.days);
 
 let settings = normalizeSettings(Object.assign({}, DEFAULT_SETTINGS, load(KEY.settings, {})));
 let meals = load(KEY.meals, null) || JSON.parse(JSON.stringify(DEFAULT_MEALS));
@@ -1182,6 +1188,8 @@ $('#imp').addEventListener('change', e => {
         .forEach(([k, v]) => save(k, v));
       applyTheme();
       refreshAll();
+      try { localStorage.setItem('gdt:setup', '1'); } catch (e) { /* ignore */ }
+      $('#setup').classList.add('hidden');
       $('#bkMsg').textContent = 'Backup restored.';
     } catch (err) {
       $('#bkMsg').textContent = 'That file is not a valid backup.';
@@ -1216,5 +1224,68 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && dateKey() !== shownDate) refreshAll();
 });
 
+/* =====================================================
+   10. WELCOME SCREEN, INSTALL AND SHARE
+   ===================================================== */
+function finishSetup() {
+  settings.name     = $('#uName').value.trim() || 'Friend';
+  settings.protein  = clampNum($('#uProtein').value, 1, 500, DEFAULT_SETTINGS.protein);
+  settings.calories = clampNum($('#uCalories').value, 500, 10000, DEFAULT_SETTINGS.calories);
+  settings.water    = clampNum($('#uWater').value, 1, 20, DEFAULT_SETTINGS.water);
+  save(KEY.settings, settings);
+  try { localStorage.setItem('gdt:setup', '1'); } catch (e) { /* ignore */ }
+  $('#setup').classList.add('hidden');
+  refreshAll();
+}
+$('#uStart').addEventListener('click', finishSetup);
+$('#uRestore').addEventListener('click', () => $('#imp').click());
+
+// "Install app" button: browsers on Android show this prompt
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installEvent = e;
+  $('#installBtn').classList.remove('hidden');
+});
+$('#installBtn').addEventListener('click', async () => {
+  if (!installEvent) return;
+  installEvent.prompt();
+  await installEvent.userChoice;
+  installEvent = null;
+  $('#installBtn').classList.add('hidden');
+});
+window.addEventListener('appinstalled', () => {
+  $('#installBtn').classList.add('hidden');
+  $('#installNote').textContent = 'Installed. Open it from your home screen.';
+});
+if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+  $('#installNote').textContent = 'You are using the installed app.';
+}
+
+// "Share with a friend": the phone's share sheet, or copy the link
+$('#shareBtn').addEventListener('click', async () => {
+  const data = {
+    title: 'Gym & Diet Tracker',
+    text: 'A free gym and diet tracker. Your data stays on your phone.',
+    url: location.href.split('#')[0]
+  };
+  try {
+    if (navigator.share) { await navigator.share(data); return; }
+  } catch (e) { return; }                         // you closed the share sheet
+  try {
+    await navigator.clipboard.writeText(data.url);
+    $('#installNote').textContent = 'Link copied. Paste it to a friend.';
+  } catch (e) {
+    $('#installNote').textContent = 'Copy this link: ' + data.url;
+  }
+});
+
+// Offline support: see sw.js
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
 applyTheme();
-refreshAll();
+if (needsSetup) $('#setup').classList.remove('hidden'); else refreshAll();
