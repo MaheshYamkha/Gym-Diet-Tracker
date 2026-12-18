@@ -1094,3 +1094,26 @@ select:focus {
 .week .f {
   opacity: .35;
 }
+
+
+/* ===== 13. WELCOME SCREEN ===== */
+.setup {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: auto;
+  padding: 52px 24px 32px;
+  background: radial-gradient(110% 38% at 50% -6%, rgba(var(--ar), .16), transparent 70%), var(--bg);
+}
+.setup h1 {
+  margin: 8px 0 12px;
+}
+.lead {
+  margin: 0 0 22px;
+  color: var(--mut);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.setup .lab {
+  margin-top: 24px;
+}
